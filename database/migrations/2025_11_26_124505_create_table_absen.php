@@ -13,8 +13,9 @@ return new class extends Migration
     {
         Schema::create('table_absen', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('nisn')->ondelete('cascade');
+            $table->string('nisn');
             $table->timestamps();
+            $table->foreign('nisn')->references('nisn')->on('table_siswa')->onDelete('cascade');
         });
     }
 
