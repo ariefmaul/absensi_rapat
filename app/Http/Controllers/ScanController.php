@@ -27,7 +27,6 @@ class ScanController extends Controller
         if (isset($decoded[0])) {
             $nisn = $decoded[0];
         }
-
         // Jika QR berupa OBJECT seperti {"nis_siswa": "..."}
         else if (isset($decoded['nis_siswa'])) {
             $nisn = $decoded['nis_siswa'];
@@ -37,12 +36,24 @@ class ScanController extends Controller
             return response()->json(['message' => 'NISN tidak ditemukan dalam QR'], 400);
         }
 
-
         // Cari siswa
         $siswa = Siswa::where('nisn', $nisn)->first();
 
         if (!$siswa) {
             return response()->json(['message' => 'Siswa tidak ditemukan'], 404);
+        }
+
+        // Cek apakah sudah absen hari ini
+        $today = now()->toDateString(); // format YYYY-MM-DD
+        $existingAbsen = Absen::where('nisn', $nisn)
+            ->whereDate('created_at', $today)
+            ->first();
+
+        if ($existingAbsen) {
+            return response()->json([
+                'message' => 'Siswa Sudah Melakukan Absen',
+                'siswa' => $siswa
+            ], 400);
         }
 
         // Simpan absen
@@ -55,6 +66,7 @@ class ScanController extends Controller
             'siswa' => $siswa
         ]);
     }
+
 
     public function history()
     {
